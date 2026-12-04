@@ -126,9 +126,12 @@ def get_llm(agent_name: str, llm_config: Dict[str, Any]):
     Imported lazily so tests that only exercise `resolve_llm_params` do not need
     the `langchain-openai` package installed.
     """
-    from langchain_openai import ChatOpenAI
+    if using_gemini():
+        from skills.gemini_chat import GeminiChatOpenAI as chat_class
+    else:
+        from langchain_openai import ChatOpenAI as chat_class
 
-    return ChatOpenAI(**resolve_llm_params(agent_name, llm_config), **_connection())
+    return chat_class(**resolve_llm_params(agent_name, llm_config), **_connection())
 
 
 def get_embeddings(llm_config: Dict[str, Any]):
