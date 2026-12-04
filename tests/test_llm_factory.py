@@ -14,6 +14,7 @@ from skills.llm_factory import (
     DEFAULT_MAX_TOKENS,
     DEFAULT_MODEL,
     DEFAULT_TEMPERATURE,
+    get_embeddings,
     resolve_embed_model,
     resolve_llm_params,
 )
@@ -101,3 +102,19 @@ class TestResolveEmbedModel:
 
     def test_default(self):
         assert resolve_embed_model({}) == DEFAULT_EMBED_MODEL
+
+
+class TestOtherProviders:
+
+    def test_per_agent_env_var_beats_per_agent_config(self, monkeypatch):
+        monkeypatch.setenv("OPENAI_MODEL_BRD_INGEST", "other-small")
+        assert resolve_llm_params("brd_ingest", LLM_CONFIG)["model"] == "other-small"
+
+    @pytest.mark.parametrize("base_url, expected", [(None, True), ("https://example.test/v1/", False)])
+    def test_embeddings_send_raw_text_to_compatible_providers(self, monkeypatch, base_url, expected):
+        monkeypatch.setenv("OPENAI_API_KEY", "test-key")
+        if base_url:
+            monkeypatch.setenv("OPENAI_BASE_URL", base_url)
+        else:
+            monkeypatch.delenv("OPENAI_BASE_URL", raising=False)
+        assert get_embeddings(LLM_CONFIG).check_embedding_ctx_length is expected

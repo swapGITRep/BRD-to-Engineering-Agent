@@ -2,6 +2,7 @@ venv/
 __pycache__/
 *.pyc
 .env
+.streamlit/secrets.toml
 checkpoints/
 logs/
 vectorstore/

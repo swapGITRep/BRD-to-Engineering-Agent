@@ -326,7 +326,7 @@ def render_app_footer() -> None:
         "<div class='app-footer'>"
         f"<div class='app-footer-agents'><b>Agents &amp; models</b> — {agents}</div>"
         f"<div style='margin-top:4px'>© {year} {APP_NAME}. Internal engineering tool — "
-        "built with LangGraph, Retrieval-Augmented Generation, and OpenAI. Not for external distribution. "
+        "built with LangGraph, Retrieval-Augmented Generation, and an OpenAI-compatible LLM API. Not for external distribution. "
         f"<span class='app-footer-build'>Build {app_build()}</span>"
         "</div></div>",
         unsafe_allow_html=True,

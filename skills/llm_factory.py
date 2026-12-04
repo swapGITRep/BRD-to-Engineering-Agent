@@ -33,6 +33,9 @@ def resolve_llm_params(agent_name: str, llm_config: Dict[str, Any]) -> Dict[str,
     Resolve the effective LLM parameters for an agent.
 
     Precedence (highest first):
+        0. environment variable OPENAI_MODEL_<AGENT>         — e.g.
+                                 OPENAI_MODEL_BRD_INGEST; needed to point a
+                                 per-agent override at another provider
         1. per-agent block      llm_config["agents"][agent]["model"] — most specific;
                                  e.g. brd_ingest -> gpt-4.1-mini. Always wins when set.
         2. environment variable (OPENAI_MODEL)               — model only; overrides
@@ -49,7 +52,8 @@ def resolve_llm_params(agent_name: str, llm_config: Dict[str, Any]) -> Dict[str,
     agent = (llm_config or {}).get("agents", {}).get(agent_name, {}) or {}
 
     model = (
-        agent.get("model")
+        os.environ.get(f"OPENAI_MODEL_{agent_name.upper()}")
+        or agent.get("model")
         or os.environ.get("OPENAI_MODEL")
         or oa.get("model")
         or DEFAULT_MODEL
@@ -112,4 +116,7 @@ def get_embeddings(llm_config: Dict[str, Any]):
     base_url = os.environ.get("OPENAI_BASE_URL")
     if base_url:
         kwargs["base_url"] = base_url
+        # By default the client pre-tokenizes and sends token ids, which
+        # OpenAI-compatible providers such as Gemini don't accept.
+        kwargs["check_embedding_ctx_length"] = False
     return OpenAIEmbeddings(**kwargs)

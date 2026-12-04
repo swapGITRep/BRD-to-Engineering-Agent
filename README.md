@@ -205,6 +205,33 @@ revision-improvement rollup — without opening the generated files by hand.
 
 ## Deployment
 
+### Free hosting: Streamlit Community Cloud + Gemini free tier
+
+1. Create a Gemini API key in Google AI Studio.
+2. At share.streamlit.io, create an app from this repository: branch `main`,
+   main file `streamlit_app/app.py`, Python 3.12.
+3. Paste into the app's **Secrets** box (never commit these):
+
+   ```toml
+   APP_PASSWORD = "choose-a-password"
+   OPENAI_API_KEY = "your-gemini-key"
+   OPENAI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
+   OPENAI_MODEL = "gemini-3.6-flash"
+   OPENAI_MODEL_BRD_INGEST = "gemini-3.5-flash-lite"
+   OPENAI_EMBED_MODEL = "gemini-embedding-001"
+   LANGCHAIN_TRACING_V2 = "false"
+   ```
+
+Limits to know: the app sleeps when idle, local files (run history, search
+index) are not kept across restarts, free-tier request limits can slow or fail a
+run (see yours in AI Studio), and Google may use free-tier content to improve its
+products, so don't upload confidential documents.
+
+### Azure Container Apps
+
+The Azure deployment has been removed and its workflow is disabled. The notes
+below describe how to recreate it.
+
 See [infra/DEPLOY.md](infra/DEPLOY.md) — Azure Container Apps (single
 always-on web process), two Azure Files shares (`vectorstore`, `output`;
 the LangGraph checkpoint DB deliberately lives on local container disk

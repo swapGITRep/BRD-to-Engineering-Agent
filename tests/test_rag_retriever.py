@@ -94,6 +94,19 @@ class TestCorpusHash:
         assert corpus_hash(tmp_path) != h1
 
 
+# ── embedding model change ──────────────────────────────────────────────────
+def test_changing_embedding_model_rebuilds_index(tmp_path, monkeypatch):
+    embed = CountingEmbed()
+    r = RagRetriever(persist_dir=tmp_path, embed_fn=embed)
+    monkeypatch.setenv("OPENAI_EMBED_MODEL", "model-a")
+    r.build_index()
+    r.build_index()
+    assert embed.calls == 1
+    monkeypatch.setenv("OPENAI_EMBED_MODEL", "model-b")
+    r.build_index()
+    assert embed.calls == 2
+
+
 # ── build_index ──────────────────────────────────────────────────────────────
 class TestBuildIndex:
 
