@@ -22,6 +22,8 @@ ROOT = Path(__file__).parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from skills.llm_factory import has_api_key, key_env_name  # noqa: E402
+
 SAMPLE_DIR = ROOT / "data" / "sample_brds"
 LLM_CONFIG_PATH = ROOT / "config" / "llm_config.yaml"
 REPORT_DIR = ROOT / "output" / "reports"
@@ -259,7 +261,7 @@ def agent_model_rows() -> List[Dict[str, str]]:
 
 
 def api_key_present() -> bool:
-    return bool(os.environ.get("OPENAI_API_KEY"))
+    return has_api_key()
 
 
 def langsmith_status() -> tuple[bool, bool, str]:
@@ -342,7 +344,7 @@ def render_sidebar_footer() -> None:
         ok = api_key_present()
         st.markdown(
             f"<span class='pill' style='color:{'#16a34a' if ok else '#dc2626'}'>"
-            f"{'●' if ok else '○'} OPENAI_API_KEY {'detected' if ok else 'missing'}</span>",
+            f"{'●' if ok else '○'} {key_env_name()} {'detected' if ok else 'missing'}</span>",
             unsafe_allow_html=True,
         )
         if not ok:
@@ -453,7 +455,7 @@ def run_analysis(*, uploaded_file=None, pasted_text: str = "", sample_name: str 
     from skills.brd_parser import load_document
 
     if not api_key_present():
-        st.error("`OPENAI_API_KEY` is not set. Add it to `.env` and restart the app.")
+        st.error(f"`{key_env_name()}` is not set. Add it to `.env` and restart the app.")
         return False
 
     brd_path, brd_text, brd_id = "", "", ""

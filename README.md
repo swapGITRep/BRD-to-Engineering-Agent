@@ -214,11 +214,10 @@ revision-improvement rollup — without opening the generated files by hand.
 
    ```toml
    APP_PASSWORD = "choose-a-password"
-   OPENAI_API_KEY = "your-gemini-key"
-   OPENAI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
-   OPENAI_MODEL = "gemini-3.6-flash"
-   OPENAI_MODEL_BRD_INGEST = "gemini-3.5-flash-lite"
-   OPENAI_EMBED_MODEL = "gemini-embedding-001"
+   GEMINI_API_KEY = "your-gemini-key"
+   GEMINI_MODEL = "gemini-3.6-flash"
+   GEMINI_MODEL_BRD_INGEST = "gemini-3.5-flash-lite"
+   GEMINI_EMBED_MODEL = "gemini-embedding-001"
    LANGCHAIN_TRACING_V2 = "false"
    ```
 

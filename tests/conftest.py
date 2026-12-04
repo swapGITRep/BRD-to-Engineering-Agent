@@ -77,3 +77,10 @@ def brd_framework_config():
             "revision": {"max_revisions_per_agent": 2},
         },
     }
+
+
+@pytest.fixture(autouse=True)
+def _no_gemini_from_dotenv(monkeypatch):
+    # A developer's .env may switch the provider; tests choose it explicitly.
+    for name in [n for n in os.environ if n.startswith("GEMINI_")]:
+        monkeypatch.delenv(name)

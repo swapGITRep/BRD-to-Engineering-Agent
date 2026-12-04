@@ -105,16 +105,18 @@ if [ "$_env_status" -ne 0 ]; then
     exit 1
 fi
 
-# Validate OPENAI_API_KEY
-if [ -z "$OPENAI_API_KEY" ] || [ "$OPENAI_API_KEY" = "sk-your-openai-key-here" ]; then
+# Validate that a model API key is set (GEMINI_API_KEY takes precedence)
+if [ -n "$GEMINI_API_KEY" ]; then
+    echo "✅ GEMINI_API_KEY detected — using Gemini"
+elif [ -n "$OPENAI_API_KEY" ] && [ "$OPENAI_API_KEY" != "sk-your-openai-key-here" ]; then
+    echo "✅ OPENAI_API_KEY detected — using OpenAI"
+else
     echo ""
-    echo "❌ OPENAI_API_KEY is not set."
-    echo "   Edit .env and add your key:"
-    echo "   OPENAI_API_KEY=sk-..."
+    echo "❌ No model API key is set."
+    echo "   Edit .env and set GEMINI_API_KEY or OPENAI_API_KEY."
     echo ""
     exit 1
 fi
-echo "✅ OPENAI_API_KEY detected"
 
 # ── Create output dirs ────────────────────────────────────────
 mkdir -p output/parsed output/deliverables output/reports

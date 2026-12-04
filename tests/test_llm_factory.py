@@ -11,10 +11,14 @@ import pytest
 
 from skills.llm_factory import (
     DEFAULT_EMBED_MODEL,
+    DEFAULT_GEMINI_EMBED_MODEL,
+    DEFAULT_GEMINI_MODEL,
+    GEMINI_BASE_URL,
     DEFAULT_MAX_TOKENS,
     DEFAULT_MODEL,
     DEFAULT_TEMPERATURE,
     get_embeddings,
+    get_llm,
     resolve_embed_model,
     resolve_llm_params,
 )
@@ -104,17 +108,29 @@ class TestResolveEmbedModel:
         assert resolve_embed_model({}) == DEFAULT_EMBED_MODEL
 
 
-class TestOtherProviders:
+class TestProviderSelection:
 
-    def test_per_agent_env_var_beats_per_agent_config(self, monkeypatch):
-        monkeypatch.setenv("OPENAI_MODEL_BRD_INGEST", "other-small")
-        assert resolve_llm_params("brd_ingest", LLM_CONFIG)["model"] == "other-small"
+    def test_gemini_ignores_openai_model_names(self, monkeypatch):
+        monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+        monkeypatch.setenv("OPENAI_MODEL", "gpt-4o")
+        assert resolve_llm_params("brd_ingest", LLM_CONFIG)["model"] == DEFAULT_GEMINI_MODEL
+        assert resolve_embed_model(LLM_CONFIG) == DEFAULT_GEMINI_EMBED_MODEL
 
-    @pytest.mark.parametrize("base_url, expected", [(None, True), ("https://example.test/v1/", False)])
-    def test_embeddings_send_raw_text_to_compatible_providers(self, monkeypatch, base_url, expected):
+    def test_gemini_per_agent_model(self, monkeypatch):
+        monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+        monkeypatch.setenv("GEMINI_MODEL", "g-main")
+        monkeypatch.setenv("GEMINI_MODEL_BRD_INGEST", "g-small")
+        assert resolve_llm_params("brd_ingest", LLM_CONFIG)["model"] == "g-small"
+        assert resolve_llm_params("critic", LLM_CONFIG)["model"] == "g-main"
+
+    def test_gemini_client_uses_gemini_endpoint_and_raw_text_embeddings(self, monkeypatch):
+        monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+        embeddings = get_embeddings(LLM_CONFIG)
+        assert embeddings.openai_api_base == GEMINI_BASE_URL
+        assert embeddings.check_embedding_ctx_length is False
+        assert get_llm("critic", LLM_CONFIG).openai_api_base == GEMINI_BASE_URL
+
+    def test_openai_embeddings_keep_default_tokenization(self, monkeypatch):
         monkeypatch.setenv("OPENAI_API_KEY", "test-key")
-        if base_url:
-            monkeypatch.setenv("OPENAI_BASE_URL", base_url)
-        else:
-            monkeypatch.delenv("OPENAI_BASE_URL", raising=False)
-        assert get_embeddings(LLM_CONFIG).check_embedding_ctx_length is expected
+        monkeypatch.delenv("OPENAI_BASE_URL", raising=False)
+        assert get_embeddings(LLM_CONFIG).check_embedding_ctx_length is True

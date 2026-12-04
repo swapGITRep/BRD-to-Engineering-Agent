@@ -12,9 +12,8 @@ before the change;
 - **Finding:** With the Azure subscription and OpenAI credits used up, there was
   no way to host it. A public host also needs a login, and switching providers
   would have silently reused an index built with a different embedding model.
-- **Change:** Gemini (or any OpenAI-compatible API) works through
-  `OPENAI_BASE_URL`; per-agent models can be overridden with
-  `OPENAI_MODEL_<AGENT>`; the RAG index rebuilds when the embedding model
+- **Change:** Setting `GEMINI_API_KEY` switches to Gemini, configured by its
+  own `GEMINI_*` variables (`GEMINI_MODEL_<AGENT>` for per-agent models); the RAG index rebuilds when the embedding model
   changes; Streamlit secrets are exported as environment variables; an optional
   `APP_PASSWORD` gates the UI. Real Jira identifiers were removed from Bicep
   defaults and test fixtures (they remain in git history).
