@@ -14,7 +14,7 @@ mkdir -p "$VECTORSTORE_DIR" "$(dirname "$CHECKPOINT_DB")" /app/output
 if [ ! -f "$VECTORSTORE_DIR/manifest.json" ]; then
   echo "[entrypoint] Building RAG index into $VECTORSTORE_DIR ..."
   if ! python scripts/build_index.py; then
-    echo "[entrypoint] WARNING: RAG index build failed (check OPENAI_API_KEY). Continuing; agents will fall back to un-grounded prompts."
+    echo "[entrypoint] WARNING: RAG index build failed (check the model API key). Continuing; agents will fall back to un-grounded prompts."
   fi
 else
   echo "[entrypoint] RAG index present — skipping build."

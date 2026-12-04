@@ -7,9 +7,18 @@ Charter — single entrypoint. Navigation is defined once with st.navigation
 """
 from __future__ import annotations
 
+import sys
+from pathlib import Path
+
 import streamlit as st
 
-from streamlit_app.lib import APP_ICON, APP_NAME, APP_TAGLINE
+# Hosts that run this file directly (Streamlit Community Cloud) don't set
+# PYTHONPATH, so make the repo root importable here.
+_ROOT = str(Path(__file__).resolve().parent.parent)
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
+
+from streamlit_app.lib import APP_ICON, APP_NAME, APP_TAGLINE  # noqa: E402
 
 st.set_page_config(
     page_title=APP_NAME,
@@ -19,11 +28,14 @@ st.set_page_config(
     menu_items={"About": f"**{APP_NAME}** — {APP_TAGLINE}"},
 )
 
+from streamlit_app.hosting import load_streamlit_secrets, require_password  # noqa: E402
 from streamlit_app.lib import (  # noqa: E402
     init_state, inject_css, render_app_footer, render_app_header, render_sidebar_footer,
 )
 
+load_streamlit_secrets()
 inject_css()
+require_password()
 init_state()
 render_app_header()
 

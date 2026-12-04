@@ -155,13 +155,20 @@ class RagRetriever:
 
     # ── build ────────────────────────────────────────────────────────────
     def build_index(self, force: bool = False) -> int:
-        """(Re)build the index. Returns the chunk count. Idempotent on corpus hash."""
+        """(Re)build the index. Returns the chunk count. Idempotent on corpus
+        hash and embedding model."""
+        from skills.llm_factory import resolve_embed_model
+
         chash = corpus_hash(self.corpus_dir)
+        embed_model = resolve_embed_model(self.llm_config)
         manifest_path = self.persist_dir / "manifest.json"
         if not force and manifest_path.exists():
             try:
                 existing = json.loads(manifest_path.read_text())
-                if existing.get("corpus_hash") == chash:
+                # Vectors from different models aren't comparable, even when
+                # their dimensions happen to match.
+                if (existing.get("corpus_hash") == chash
+                        and existing.get("embed_model") == embed_model):
                     logger.info("RAG index up to date (%s chunks)", existing.get("chunk_count"))
                     return int(existing.get("chunk_count", 0))
             except Exception:  # noqa: BLE001
@@ -182,6 +189,7 @@ class RagRetriever:
 
         manifest_path.write_text(json.dumps({
             "corpus_hash": chash,
+            "embed_model": embed_model,
             "chunk_count": len(chunks),
             "backend": self.backend,
             "dim": len(vectors[0]) if vectors else 0,

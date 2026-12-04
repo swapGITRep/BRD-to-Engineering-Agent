@@ -20,8 +20,8 @@ def _clear_jira_env(monkeypatch):
 
 
 def _set_config(monkeypatch, project=""):
-    monkeypatch.setenv("JIRA_SITE_URL", "https://swapi4u.atlassian.net")
-    monkeypatch.setenv("JIRA_EMAIL", "swapi4u@gmail.com")
+    monkeypatch.setenv("JIRA_SITE_URL", "https://example.atlassian.net")
+    monkeypatch.setenv("JIRA_EMAIL", "user@example.com")
     monkeypatch.setenv("JIRA_API_TOKEN", "fake-token")
     if project:
         monkeypatch.setenv("JIRA_PROJECT", project)
@@ -48,7 +48,7 @@ class TestConfig:
             jt.search_related_tickets("anything")
 
     def test_partial_config_still_raises(self, monkeypatch):
-        monkeypatch.setenv("JIRA_SITE_URL", "https://swapi4u.atlassian.net")
+        monkeypatch.setenv("JIRA_SITE_URL", "https://example.atlassian.net")
         # JIRA_EMAIL / JIRA_API_TOKEN left unset
         with pytest.raises(jt.JiraNotConfigured):
             jt.search_related_tickets("anything")
@@ -124,8 +124,8 @@ class TestSearchRelatedTickets:
             {"key": "ADT-7", "summary": "Prototype matching engine", "status": "In Progress"},
             {"key": "ADT-9", "summary": "Spike on OAuth", "status": "Done"},
         ]
-        assert captured["url"] == "https://swapi4u.atlassian.net/rest/api/3/search/jql"
-        assert captured["auth"] == ("swapi4u@gmail.com", "fake-token")
+        assert captured["url"] == "https://example.atlassian.net/rest/api/3/search/jql"
+        assert captured["auth"] == ("user@example.com", "fake-token")
         assert "Agent Development Team" in captured["params"]["jql"]
 
     def test_no_issues_returns_empty_list(self, monkeypatch):

@@ -54,13 +54,13 @@ param langchainApiKey string = ''
 param jiraApiToken string = ''
 
 @description('Jira site URL, e.g. https://yourcompany.atlassian.net. Not a secret.')
-param jiraSiteUrl string = 'https://swapi4u.atlassian.net'
+param jiraSiteUrl string = ''
 
 @description('Email address the Jira API token belongs to. Not a secret, but not public either — kept as a plain param rather than hardcoded.')
-param jiraEmail string = 'swapi4u@gmail.com'
+param jiraEmail string = ''
 
 @description('Jira project name or key the ticket-check tool searches within. Blank = unscoped search.')
-param jiraProject string = 'Agent Development Team'
+param jiraProject string = ''
 
 @description('Key Vault name (globally unique, 3-24 chars). Blank = hashed default name.')
 @maxLength(24)

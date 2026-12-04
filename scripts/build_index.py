@@ -7,7 +7,7 @@ scripts/build_index.py
     python scripts/build_index.py            # build if corpus changed
     python scripts/build_index.py --force    # rebuild unconditionally
 
-Reads OPENAI_API_KEY + config/llm_config.yaml. Honors VECTORSTORE_DIR and
+Reads GEMINI_API_KEY or OPENAI_API_KEY, plus config/llm_config.yaml. Honors VECTORSTORE_DIR and
 RAG_BACKEND environment variables.
 ─────────────────────────────────────────────────────────────────────────────
 """
